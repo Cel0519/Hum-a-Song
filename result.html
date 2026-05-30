@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hum A Song – Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050816;
+            --card-bg: rgba(9, 16, 31, 0.96);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f5f7ff;
+            --text-sub: #a0a9c8;
+            --accent: #00ffa3;
+            --accent-soft: rgba(0, 255, 163, 0.32);
+            --danger: #ff5f7a;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: "Poppins", sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at 6% 20%, #2363c9 0, transparent 55%),
+                radial-gradient(circle at 92% 80%, #00b47a 0, transparent 55%),
+                radial-gradient(circle at 50% 50%, #02030a 0, #02010b 65%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 780px;
+            padding: 32px 32px 30px;
+            border-radius: 26px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            position: relative;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            mix-blend-mode: soft-light;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin: 6px 0 6px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 26px;
+        }
+
+        .song-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .message {
+            font-size: 14px;
+            color: var(--text-sub);
+            margin-bottom: 26px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            font-size: 13px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: var(--text-sub);
+            margin-bottom: 14px;
+        }
+
+        .pill.match {
+            border-color: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .pill.no_match {
+            border-color: rgba(255, 95, 122, 0.4);
+            color: #ffc0cc;
+        }
+
+        .btn-primary {
+            margin-top: 10px;
+            padding: 10px 26px;
+            font-size: 14px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #00ffa3, #00c27c);
+            color: #04111a;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow:
+                0 18px 36px rgba(0, 0, 0, 0.65),
+                0 0 0 10px var(--accent-soft);
+            transition: transform 0.12s ease-out, box-shadow 0.12s ease-out;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 22px 40px rgba(0, 0, 0, 0.75),
+                0 0 0 12px var(--accent-soft);
+        }
+
+        .debug {
+            margin-top: 18px;
+            font-size: 11px;
+            color: rgba(160, 169, 200, 0.65);
+        }
+
+        @media (max-width: 700px) {
+            .card {
+                padding: 24px 18px 26px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    {% set is_match = status == 'match' %}
+    {% set is_ambiguous = status == 'ambiguous' %}
+    {% set no_match = not is_match and not is_ambiguous %}
+
+    <div class="pill {% if is_match %}match{% elif no_match %}no_match{% endif %}">
+        {% if is_match %}
+            ✅ Confident match
+        {% elif is_ambiguous %}
+            ⚠️ Best guess (ambiguous)
+        {% else %}
+            🎧 Listening complete
+        {% endif %}
+    </div>
+
+    <h1>Hum A Song 🎵</h1>
+
+    {% if is_match or is_ambiguous %}
+        <div class="song-name">
+            {{ match_name }}
+        </div>
+    {% endif %}
+
+    <p class="message">
+        {% if message %}
+            {{ message }}
+        {% elif is_match %}
+            This is the closest match we found in your reference library.
+        {% elif is_ambiguous %}
+            We found a close match but it’s similar to other songs in your DB.
+            Treat this as a best guess rather than a perfect match.
+        {% else %}
+            We couldn’t confidently match your humming this time.
+            Try humming the main chorus a bit louder and with less background noise.
+        {% endif %}
+    </p>
+
+    <button class="btn-primary" onclick="window.location.href='/'">
+        Try Again
+    </button>
+
+    {% if best_dist is not none and second_best is not none %}
+        <div class="debug">
+            Debug: best distance = {{ '%.4f' % best_dist }} ·
+            second best = {{ '%.4f' % second_best }}
+        </div>
+    {% endif %}
+</div>
+
+</body>
+</html>
